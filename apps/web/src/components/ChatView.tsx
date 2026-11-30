@@ -259,6 +259,7 @@ import {
 import { useEnvironmentShellHasSnapshot } from "../state/shell";
 import { ChatComposer, type ChatComposerHandle } from "./chat/ChatComposer";
 import { DraftHeroHeadline } from "./chat/DraftHeroHeadline";
+import { HeroSuggestionChips } from "./chat/HeroSuggestionChips";
 import { ExpandedImageDialogHost, openExpandedImagePreview } from "./chat/ExpandedImageDialog";
 import {
   BranchRestoreConfirmHost,
@@ -3537,6 +3538,18 @@ export default function ChatView(props: ChatViewProps) {
                           activeProjectTitle={activeProject?.title ?? null}
                         />
                       </div>
+                    </div>
+                  ) : null}
+                  {isDraftHeroState ? (
+                    <div className="absolute inset-x-0 top-full pt-5 [@media(max-height:34rem)]:hidden">
+                      <HeroSuggestionChips
+                        onPick={(prompt) => {
+                          const composer = composerRef.current;
+                          if (!composer) return;
+                          composer.insertTextAtEnd(prompt);
+                          composer.focusAtEnd();
+                        }}
+                      />
                     </div>
                   ) : null}
                   <div

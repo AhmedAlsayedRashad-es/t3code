@@ -1,5 +1,10 @@
-import { ArrowLeftIcon, ArrowRightIcon, ChartNoAxesColumnIcon, SettingsIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ChartNoAxesColumnIcon,
+  ChevronDownIcon,
+  SettingsIcon,
+} from "lucide-react";
 import { memo } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 
@@ -13,7 +18,12 @@ import {
 } from "../../navigationHistory";
 import { primaryServerKeybindingsAtom } from "../../state/server";
 import { cn } from "../../lib/utils";
-import { usePullRequestsSupported } from "../../state/environments";
+import {
+  useEnvironments,
+  usePrimaryEnvironmentId,
+  usePullRequestsSupported,
+} from "../../state/environments";
+import { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } from "../ui/menu";
 import {
   resolveEnvironmentIdentificationPillLabel,
   resolveSidebarStageBackdropVariant,
@@ -194,29 +204,9 @@ function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
   );
 }
 
-function SidebarUtilityItem({
-  icon,
-  label,
-  onClick,
-}: {
-  icon: ReactNode;
-  label: string;
-  onClick: () => void;
-}) {
-  return (
-    <SidebarMenuItem className="shrink-0">
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <SidebarMenuButton aria-label={label} onClick={onClick} size="icon">
-              {icon}
-            </SidebarMenuButton>
-          }
-        />
-        <TooltipPopup side="top">{label}</TooltipPopup>
-      </Tooltip>
-    </SidebarMenuItem>
-  );
+function profileInitial(name: string): string {
+  const match = name.match(/[p{L}p{N}]/u);
+  return match ? match[0].toUpperCase() : "?";
 }
 
 const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
@@ -227,6 +217,11 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
     select: (location) => isSidebarUtilityPage(location.pathname),
   });
   const pullRequestsSupported = usePullRequestsSupported();
+  const { environments } = useEnvironments();
+  const primaryEnvironmentId = usePrimaryEnvironmentId();
+  const profileName =
+    environments.find((environment) => environment.environmentId === primaryEnvironmentId)?.label ??
+    "This computer";
   const closeMobileSidebar = () => {
     if (isMobile) {
       setOpenMobile(false);
@@ -266,25 +261,42 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
           </SidebarMenuButton>
         </SidebarMenuItem>
       ) : (
-        <>
-          <SidebarUtilityItem
-            icon={<SettingsIcon />}
-            label="Settings"
-            onClick={handleSettingsClick}
-          />
-          {pullRequestsSupported ? (
-            <SidebarUtilityItem
-              icon={<PullRequestGlyph.pullRequest />}
-              label="Pull requests"
-              onClick={handlePullRequestsClick}
-            />
-          ) : null}
-          <SidebarUtilityItem
-            icon={<ChartNoAxesColumnIcon />}
-            label="Usage"
-            onClick={handleUsageClick}
-          />
-        </>
+        // Claude-style account row: avatar, "name · plan", and a menu for the utility pages.
+        <SidebarMenuItem className="min-w-0 flex-1">
+          <Menu>
+            <MenuTrigger render={<SidebarMenuButton aria-label="Account and settings" />}>
+              <span className="-mx-1 flex min-w-0 flex-1 items-center gap-2.5">
+                <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-success font-semibold text-3xs text-white">
+                  {profileInitial(profileName)}
+                </span>
+                <span className="min-w-0 flex-1 truncate text-start text-sm">
+                  <span className="font-medium text-sidebar-foreground">{profileName}</span>
+                  <span className="text-sidebar-muted-foreground"> · Local</span>
+                </span>
+                <ChevronDownIcon className="size-4 shrink-0 text-(--sidebar-icon-color)" />
+              </span>
+            </MenuTrigger>
+            <MenuPopup side="top" align="start" className="min-w-56">
+              <MenuItem onClick={handleSettingsClick}>
+                <SettingsIcon />
+                Settings
+              </MenuItem>
+              <MenuItem onClick={handleUsageClick}>
+                <ChartNoAxesColumnIcon />
+                Usage
+              </MenuItem>
+              {pullRequestsSupported ? (
+                <>
+                  <MenuSeparator />
+                  <MenuItem onClick={handlePullRequestsClick}>
+                    <PullRequestGlyph.pullRequest />
+                    Pull requests
+                  </MenuItem>
+                </>
+              ) : null}
+            </MenuPopup>
+          </Menu>
+        </SidebarMenuItem>
       )}
       <SidebarThreadUndoNotice />
       <SidebarUpdatePill />

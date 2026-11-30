@@ -8,5 +8,9 @@
   "ember-light",
   "ember-dark",
   "iris-light",
-  "iris-dark"
+  "iris-dark",
+  "fo-paint-light",
+  "fo-paint-dark",
+  "fo-ink-light",
+  "fo-ink-dark"
 ]
