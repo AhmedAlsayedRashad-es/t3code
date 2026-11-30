@@ -205,7 +205,7 @@ function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
 }
 
 function profileInitial(name: string): string {
-  const match = name.match(/[p{L}p{N}]/u);
+  const match = name.match(/[\p{L}\p{N}]/u);
   return match ? match[0].toUpperCase() : "?";
 }
 
